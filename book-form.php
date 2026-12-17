@@ -71,7 +71,7 @@ require 'includes/header.php';
   <?php endforeach; ?>
 
   <label for="title">Title</label>
-  <input id="title" name="title" type="text" maxlength="200" required value="<?= e($book['title']) ?>">
+  <input id="title" name="title" type="text" maxlength="200" required value="<?= e($book['title']) ?>">  <p id="title-count">0 / 200</p>
 
   <label for="author">Author</label>
   <input id="author" name="author" type="text" maxlength="150" required value="<?= e($book['author']) ?>">

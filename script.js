@@ -28,3 +28,12 @@ deleteForms.forEach(function (form) {
     }
   });
 });
+// Book form: show how many characters the title has
+const titleInput = document.querySelector('#title');
+const titleCount = document.querySelector('#title-count');
+
+if (titleInput) {
+  titleInput.addEventListener('input', function () {
+    titleCount.textContent = titleInput.value.length + ' / 200';
+  });
+}

@@ -5,7 +5,7 @@ date_default_timezone_set('Europe/Istanbul');
 $local = ($_SERVER['SERVER_NAME'] ?? '') === 'localhost';
 
 $host = $local ? 'localhost' : 'sql203.infinityfree.com';  // MySQL host name
-$name = $local ? 'library'   : 'if0_43722848_library';     // database name
+$name = $local ? 'library'   : 'if0_43722848_libary';      // database name
 $user = $local ? 'root'      : 'if0_43722848';             // MySQL username
 $pass = $local ? ''          : '***';                      // the real password only on the host
 
