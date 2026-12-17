@@ -76,10 +76,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ext !== '') {
             $book_id = $id > 0 ? $id : $pdo->lastInsertId();
             $cover   = 'book-' . $book_id . '.' . $ext;
-            move_uploaded_file($file['tmp_name'], 'uploads/' . $cover);
+            // Make the uploads folder if it is not there yet
+            if (!is_dir('uploads')) {
+                mkdir('uploads');
+            }
 
-            $stmt = $pdo->prepare('UPDATE books SET cover_image = ? WHERE id = ?');
-            $stmt->execute([$cover, $book_id]);
+            // Save the name only when the image really is in the folder
+            if (move_uploaded_file($file['tmp_name'], 'uploads/' . $cover)) {
+                $stmt = $pdo->prepare('UPDATE books SET cover_image = ? WHERE id = ?');
+                $stmt->execute([$cover, $book_id]);
+            }
         }
 
         flash('success', "\"{$book['title']}\" is saved.");
