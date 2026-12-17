@@ -26,7 +26,8 @@ CREATE TABLE books (
   category_id    INT NOT NULL,
   title          VARCHAR(200) NOT NULL,
   author         VARCHAR(150) NOT NULL,
-  published_year SMALLINT NULL
+  published_year SMALLINT NULL,
+  cover_image    VARCHAR(100) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 4. One row is one borrowing. returned_at is NULL while the book is out.

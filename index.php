@@ -58,6 +58,9 @@ require 'includes/header.php';
       <a class="cover" href="book.php?id=<?= $book['id'] ?>" style="background-color: <?= e($book['color']) ?>">
         <h2><?= e($book['title']) ?></h2>
         <p><?= e($book['author']) ?></p>
+        <?php if ($book['cover_image']): ?>
+          <img src="uploads/<?= e($book['cover_image']) ?>" alt="">
+        <?php endif; ?>
       </a>
 
       <p class="details"><?= e($book['category']) ?><?= $book['published_year'] ? ', ' . e($book['published_year']) : '' ?></p>

@@ -32,6 +32,9 @@ require 'includes/header.php';
   <div class="cover" style="background-color: <?= e($book['color']) ?>">
     <h2><?= e($book['title']) ?></h2>
     <p><?= e($book['author']) ?></p>
+    <?php if ($book['cover_image']): ?>
+      <img src="uploads/<?= e($book['cover_image']) ?>" alt="">
+    <?php endif; ?>
   </div>
 
   <div class="facts">

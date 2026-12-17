@@ -44,6 +44,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Cover image (optional): check the size and the type
+    $file = $_FILES['cover'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+    $ext  = '';
+
+    if ($file['error'] !== UPLOAD_ERR_NO_FILE) {
+        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 1024 * 1024) {
+            $errors[] = 'The image can be at most 1 MB.';
+        } else {
+            $info = getimagesize($file['tmp_name']);
+            $ext  = $types[$info['mime'] ?? ''] ?? '';
+            if ($ext === '') {
+                $errors[] = 'Choose a JPG or PNG image.';
+            }
+        }
+    }
+
     if (!$errors) {
         $values = [$book['title'], $book['author'], $book['category_id'], $year];
         if ($id > 0) {
@@ -53,6 +71,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare('INSERT INTO books (title, author, category_id, published_year) VALUES (?, ?, ?, ?)');
         }
         $stmt->execute($values);
+
+        // Save the image in the uploads folder and its name in the database
+        if ($ext !== '') {
+            $book_id = $id > 0 ? $id : $pdo->lastInsertId();
+            $cover   = 'book-' . $book_id . '.' . $ext;
+            move_uploaded_file($file['tmp_name'], 'uploads/' . $cover);
+
+            $stmt = $pdo->prepare('UPDATE books SET cover_image = ? WHERE id = ?');
+            $stmt->execute([$cover, $book_id]);
+        }
 
         flash('success', "\"{$book['title']}\" is saved.");
         redirect('admin.php');
@@ -65,7 +93,7 @@ require 'includes/header.php';
 
 <h1><?= e($title) ?></h1>
 
-<form class="box" method="post" action="book-form.php<?= $id > 0 ? "?id=$id" : '' ?>">
+<form class="box" method="post" enctype="multipart/form-data" action="book-form.php<?= $id > 0 ? "?id=$id" : '' ?>">
   <?php foreach ($errors as $error): ?>
     <p class="message error"><?= e($error) ?></p>
   <?php endforeach; ?>
@@ -86,6 +114,9 @@ require 'includes/header.php';
 
   <label for="published_year">Year (optional)</label>
   <input id="published_year" name="published_year" type="number" min="1" max="<?= date('Y') ?>" value="<?= e($book['published_year']) ?>">
+
+  <label for="cover">Cover image (JPG or PNG, at most 1 MB)</label>
+  <input id="cover" name="cover" type="file" accept="image/jpeg,image/png">
 
   <button type="submit">Save book</button>
 </form>
